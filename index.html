@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4truco</title>
+  <link rel="stylesheet" href="cssIndex.css">
+
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+      <h1 class="brand">4truco</h1>
+      <a href="indexAdm.html" class="admin-btn">ADM</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="parte1">
+      <h2 id="parte1" class="section-title">Notícias</h2>
+      <div id="news-list"></div>
+    </section>
+  </main>
+
+  <script>
+    function loadNews() {
+      const newsList = document.getElementById("news-list");
+      newsList.innerHTML = "";
+
+      const storedNews = JSON.parse(localStorage.getItem("newsData")) || [];
+
+      if (storedNews.length === 0) {
+        newsList.innerHTML = "<p>Sem notícias no momento.</p>";
+        return;
+      }
+
+      storedNews.forEach(news => {
+        const article = document.createElement("article");
+        article.className = "post";
+        article.innerHTML = `
+          <h3><a href="#">${news.title}</a></h3>
+          <div class="meta">${news.date}</div>
+          <p>${news.content}</p>
+        `;
+        newsList.appendChild(article);
+      });
+    }
+
+    loadNews();
+  </script>
+</body>
+</html>

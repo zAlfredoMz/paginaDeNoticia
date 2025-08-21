@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin - 4truco</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, textarea { width: 100%; padding: 8px; margin-top: 5px; }
+    button { margin-top: 15px; padding: 10px; cursor: pointer; }
+    hr { margin: 20px 0; }
+    .news-item {
+      padding: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .actions button {
+      margin-left: 5px;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+
+ <header>
+    <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+      <h1 class="brand">4truco</h1>
+      <a href="index.html" class="admin-btn">ADM</a>
+    </div>
+  </header>
+
+<body>
+  <h1>Painel de Administração - 4truco</h1>
+
+  <form id="news-form">
+    <label>Título</label>
+    <input type="text" id="title" required>
+
+    <label>Conteúdo</label>
+    <textarea id="content" rows="4" required></textarea>
+
+    <label>Data</label>
+    <input type="text" id="date" placeholder="hoje 12:34" required>
+
+    <button type="submit">Salvar Notícia</button>
+  </form>
+
+  <hr>
+
+  <h2>Notícias Existentes</h2>
+  <div id="news-list"></div>
+
+  <script>
+    function getNews() {
+      return JSON.parse(localStorage.getItem("newsData")) || [];
+    }
+
+    function saveNews(news) {
+      localStorage.setItem("newsData", JSON.stringify(news));
+    }
+
+    function renderNewsList() {
+      const container = document.getElementById("news-list");
+      container.innerHTML = "";
+
+      const news = getNews();
+
+      if (news.length === 0) {
+        container.innerHTML = "<p>Nenhuma notícia cadastrada.</p>";
+        return;
+      }
+
+      news.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "news-item";
+        div.innerHTML = `
+          <span>${item.title}</span>
+          <div class="actions">
+            <button onclick="editNews('${item.title}')">Editar</button>
+            <button onclick="deleteNews('${item.title}')">Excluir</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function editNews(title) {
+      const news = getNews();
+      const item = news.find(n => n.title === title);
+      if (!item) return alert("Notícia não encontrada");
+
+      document.getElementById("title").value = item.title;
+      document.getElementById("content").value = item.content;
+      document.getElementById("date").value = item.date;
+
+      // Remove a notícia antiga antes de salvar a nova
+      saveNews(news.filter(n => n.title !== title));
+      renderNewsList();
+    }
+
+    function deleteNews(title) {
+      if (!confirm("Tem certeza que deseja excluir esta notícia?")) return;
+      const news = getNews().filter(n => n.title !== title);
+      saveNews(news);
+      renderNewsList();
+    }
+
+    document.getElementById("news-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const title = document.getElementById("title").value;
+      const content = document.getElementById("content").value;
+      const date = document.getElementById("date").value;
+
+      const news = getNews();
+
+      // Evitar títulos duplicados
+      if (news.some(n => n.title === title)) {
+        return alert("Já existe uma notícia com este título.");
+      }
+
+      news.unshift({ title, content, date });
+      saveNews(news);
+
+      this.reset();
+      renderNewsList();
+      alert("Notícia salva com sucesso!");
+    });
+
+    renderNewsList();
+  </script>
+</body>
+</html>
